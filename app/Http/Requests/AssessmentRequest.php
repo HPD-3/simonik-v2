@@ -23,6 +23,9 @@ class AssessmentRequest extends FormRequest
             'scores.*' => ['nullable', 'integer', 'min:0', 'max:100'],
             'labels' => ['array'],
             'labels.*' => ['nullable', 'string', 'max:255'],
+            'signature_data' => ['nullable', 'string'],
+            'signature_file' => ['nullable', 'image', 'mimes:png', 'max:2048'],
+            'use_existing_signature' => ['nullable', 'boolean'],
         ];
     }
 }

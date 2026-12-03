@@ -14,6 +14,8 @@ import {
     update,
 } from '@/actions/App/Http/Controllers/AssessmentController';
 import { GradeInfoModal } from '@/components/grade-info-modal';
+import { SignatureModal } from '@/components/signature-modal';
+import type { SignaturePayload } from '@/components/signature-modal';
 import { AppLayout } from '@/layouts/app-layout';
 import { gradeFor, gradeStyles, qualificationFor } from '@/lib/grade';
 import type { Grade } from '@/lib/grade';
@@ -40,11 +42,17 @@ type AssessmentShowProps = {
     teknis: AspectScoreRow[];
     nonTeknis: AspectScoreRow[];
     can: { teknis: boolean; nonTeknis: boolean };
+    existingSignatureUrl: string | null;
+    pembimbingSignatureUrl: string | null;
 };
 
 type ScoresForm = {
     scores: Record<string, string>;
     labels: Record<string, string>;
+    signature_data: string | null;
+    signature_file: File | null;
+    use_existing_signature: boolean;
+    _method?: 'put';
 };
 
 export default function AssessmentShow({
@@ -52,6 +60,8 @@ export default function AssessmentShow({
     teknis,
     nonTeknis,
     can,
+    existingSignatureUrl,
+    pembimbingSignatureUrl,
 }: AssessmentShowProps) {
     const form = useForm<ScoresForm>({
         scores: Object.fromEntries(
@@ -63,10 +73,14 @@ export default function AssessmentShow({
         labels: Object.fromEntries(
             teknis.map((row) => [row.id, row.label ?? row.kemampuan]),
         ),
+        signature_data: null,
+        signature_file: null,
+        use_existing_signature: false,
     });
 
     const editable = can.teknis || can.nonTeknis;
     const [gradeInfoOpen, setGradeInfoOpen] = useState(false);
+    const [signatureOpen, setSignatureOpen] = useState(false);
 
     function setScore(id: number, value: string) {
         form.setData('scores', { ...form.data.scores, [id]: value });
@@ -74,7 +88,23 @@ export default function AssessmentShow({
 
     function submit(event: FormEvent) {
         event.preventDefault();
-        form.put(update.url(student.id), { preserveScroll: true });
+        setSignatureOpen(true);
+    }
+
+    function submitWithSignature(payload: SignaturePayload) {
+        form.transform((data) => ({
+            ...data,
+            _method: 'put',
+            use_existing_signature: payload.useExisting,
+            signature_data: payload.signatureData,
+            signature_file: payload.signatureFile,
+        }));
+
+        form.post(update.url(student.id), {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => setSignatureOpen(false),
+        });
     }
 
     return (
@@ -166,10 +196,31 @@ export default function AssessmentShow({
                         </button>
                     </div>
                 )}
+                {pembimbingSignatureUrl && (
+                    <section className="rounded-3xl bg-surface p-5 sm:p-6">
+                        <h3 className="font-display text-sm font-bold text-ink">
+                            Tanda Tangan Pembimbing Industri
+                        </h3>
+                        <div className="mt-3 inline-flex rounded-2xl border border-border bg-white p-3">
+                            <img
+                                src={pembimbingSignatureUrl}
+                                alt="Tanda tangan pembimbing industri"
+                                className="max-h-24 object-contain"
+                            />
+                        </div>
+                    </section>
+                )}
             </form>
             <GradeInfoModal
                 open={gradeInfoOpen}
                 onClose={() => setGradeInfoOpen(false)}
+            />
+            <SignatureModal
+                open={signatureOpen}
+                existingSignatureUrl={existingSignatureUrl}
+                processing={form.processing}
+                onClose={() => setSignatureOpen(false)}
+                onConfirm={submitWithSignature}
             />
         </AppLayout>
     );
