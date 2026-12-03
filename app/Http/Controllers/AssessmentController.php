@@ -15,6 +15,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -311,7 +312,25 @@ class AssessmentController extends Controller
                 'teknis' => $user->hasRole('pembimbing'),
                 'nonTeknis' => $user->hasRole('pembimbing'),
             ],
+            'existingSignatureUrl' => $user->signature_path
+                ? Storage::disk('public')->url($user->signature_path)
+                : null,
+            'pembimbingSignatureUrl' => $this->resolvePembimbingSignatureUrl($student),
         ]);
+    }
+
+    private function resolvePembimbingSignatureUrl(Student $student): ?string
+    {
+        if (! $student->industry_id) {
+            return null;
+        }
+
+        $path = User::query()
+            ->whereNotNull('signature_path')
+            ->whereHas('pembimbing', fn ($q) => $q->where('industry_id', $student->industry_id))
+            ->value('signature_path');
+
+        return $path ? Storage::disk('public')->url($path) : null;
     }
 
     /**
@@ -360,6 +379,42 @@ class AssessmentController extends Controller
             );
         }
 
-        return back()->with('success', 'Nilai berhasil disimpan.');
+        $this->storePembimbingSignature($request, $user);
+
+        return back()->with('success', 'Nilai dan tanda tangan berhasil disimpan.');
+    }
+
+    /**
+     * Simpan gambar PNG tanda tangan pembimbing industri (dari canvas atau upload file).
+     */
+    private function storePembimbingSignature(AssessmentRequest $request, User $user): void
+    {
+        if ($request->boolean('use_existing_signature') && $user->signature_path) {
+            return;
+        }
+
+        $newPath = null;
+
+        if ($request->hasFile('signature_file')) {
+            $newPath = $request->file('signature_file')->store('signatures/pembimbing', 'public');
+        } elseif (filled($request->input('signature_data'))) {
+            $dataUrl = (string) $request->input('signature_data');
+            if (preg_match('/^data:image\/png;base64,(.+)$/', $dataUrl, $matches)) {
+                $binary = base64_decode($matches[1], true);
+                if ($binary !== false) {
+                    $filename = 'signatures/pembimbing/'.$user->id.'-'.Str::uuid().'.png';
+                    Storage::disk('public')->put($filename, $binary);
+                    $newPath = $filename;
+                }
+            }
+        }
+
+        if ($newPath !== null) {
+            if ($user->signature_path && Storage::disk('public')->exists($user->signature_path)) {
+                Storage::disk('public')->delete($user->signature_path);
+            }
+
+            $user->forceFill(['signature_path' => $newPath])->save();
+        }
     }
 }
