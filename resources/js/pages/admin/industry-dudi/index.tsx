@@ -82,39 +82,39 @@ export default function IndustryDudiIndex({
     };
 
     return (
-        <AppLayout title="Rekapan Profil Industri (e-Rapor)">
+        <AppLayout title="Pengaturan Akun">
             <div className="space-y-6">
-                {/* Header & Export Bar */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <Link
-                                href="/profile"
-                                className="text-xs font-semibold text-muted hover:text-ink"
-                            >
-                                Profil
-                            </Link>
-                            <span className="text-xs text-muted">/</span>
-                            <span className="text-xs font-bold text-primary">
-                                Profil Industri
-                            </span>
-                        </div>
-                        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink">
-                            Rekapan Profil Industri (DUDI)
-                        </h1>
-                        <p className="text-sm text-muted">
-                            Data kelengkapan profil industri untuk kebutuhan
-                            sinkronisasi e-Rapor Kemendikdasmen.
-                        </p>
-                    </div>
-
-                    <a
-                        href="/admin/profil-industri/export"
-                        className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
+                {/* Tab Navigation matching /profile */}
+                <div className="flex flex-col gap-4 border-b border-line sm:flex-row sm:items-center sm:justify-between">
+                    <nav
+                        className="flex items-center gap-6"
+                        aria-label="Tab Pengaturan Akun"
                     >
-                        <Download className="size-4" />
-                        Export XLSX
-                    </a>
+                        <Link
+                            href="/profile"
+                            className="inline-flex items-center gap-2 border-b-2 border-transparent pb-3 text-sm font-semibold text-muted transition-colors hover:text-ink"
+                        >
+                            <User className="size-4" />
+                            Informasi Akun
+                        </Link>
+                        <span className="inline-flex items-center gap-2 border-b-2 border-primary pb-3 text-sm font-semibold text-primary">
+                            <Building2 className="size-4" />
+                            Profil Industri
+                            <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary">
+                                Rekapan e-Rapor
+                            </span>
+                        </span>
+                    </nav>
+
+                    <div className="pb-2">
+                        <a
+                            href="/admin/profil-industri/export"
+                            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
+                        >
+                            <Download className="size-4" />
+                            Export XLSX
+                        </a>
+                    </div>
                 </div>
 
                 {/* 3 Metric Cards */}
@@ -375,7 +375,7 @@ export default function IndustryDudiIndex({
                                                             item,
                                                         )
                                                     }
-                                                    className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-canvas/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary hover:text-primary"
+                                                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-line bg-canvas/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary hover:text-primary"
                                                 >
                                                     <Eye className="size-3.5" />
                                                     Detail 15 Field
@@ -390,13 +390,13 @@ export default function IndustryDudiIndex({
                                                                 item,
                                                             )
                                                         }
-                                                        className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-canvas/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary hover:text-primary"
+                                                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-line bg-canvas/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary hover:text-primary"
                                                     >
                                                         <Eye className="size-3.5" />
                                                         Lihat
                                                     </button>
                                                 ) : (
-                                                    <span className="text-xs text-muted">
+                                                    <span className="whitespace-nowrap text-xs text-muted">
                                                         Belum ada
                                                     </span>
                                                 )}
