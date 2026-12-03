@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Exports\IndustryDudiExport;
 use App\Models\Industry;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
@@ -59,6 +61,7 @@ class IndustryDudiReportController extends Controller
                 'npwp' => $industry->npwp,
                 'pembimbing' => $industry->pembimbingNormatif?->name,
                 'complete' => $industry->hasCompleteDudiProfile(),
+                'signature_url' => $this->resolveIndustrySignatureUrl($industry->id),
             ];
         });
 
@@ -92,6 +95,16 @@ class IndustryDudiReportController extends Controller
                 'status' => $status,
             ],
         ]);
+    }
+
+    private function resolveIndustrySignatureUrl(int $industryId): ?string
+    {
+        $path = User::query()
+            ->whereNotNull('signature_path')
+            ->whereHas('pembimbing.industry', fn ($q) => $q->whereKey($industryId))
+            ->value('signature_path');
+
+        return $path ? '/storage/'.ltrim($path, '/') : null;
     }
 
     /**

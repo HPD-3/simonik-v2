@@ -313,7 +313,7 @@ class AssessmentController extends Controller
                 'nonTeknis' => $user->hasRole('pembimbing'),
             ],
             'existingSignatureUrl' => $user->signature_path
-                ? Storage::disk('public')->url($user->signature_path)
+                ? '/storage/'.ltrim($user->signature_path, '/')
                 : null,
             'pembimbingSignatureUrl' => $this->resolvePembimbingSignatureUrl($student),
         ]);
@@ -327,10 +327,10 @@ class AssessmentController extends Controller
 
         $path = User::query()
             ->whereNotNull('signature_path')
-            ->whereHas('pembimbing', fn ($q) => $q->where('industry_id', $student->industry_id))
+            ->whereHas('pembimbing.industry', fn ($q) => $q->whereKey($student->industry_id))
             ->value('signature_path');
 
-        return $path ? Storage::disk('public')->url($path) : null;
+        return $path ? '/storage/'.ltrim($path, '/') : null;
     }
 
     /**
