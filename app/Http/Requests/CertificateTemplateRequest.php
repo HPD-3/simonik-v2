@@ -47,6 +47,7 @@ class CertificateTemplateRequest extends FormRequest
             ],
             'anchors' => ['required', 'array', 'min:1'],
             'anchors.*.field' => ['required', Rule::in(CertificateTemplate::FIELDS)],
+            'anchors.*.text' => ['nullable', 'string', 'max:255'],
             'anchors.*.x' => ['required', 'numeric', 'between:0,100'],
             'anchors.*.y' => ['required', 'numeric', 'between:0,100'],
             'anchors.*.size' => ['required', 'integer', 'between:1,100'],

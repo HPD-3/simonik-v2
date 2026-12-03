@@ -33,7 +33,7 @@ class CertificateTemplate extends Model
     use HasFactory;
 
     /** Field yang dapat ditaruh di template; nilainya diisi dari data siswa. */
-    public const FIELDS = ['nama', 'nis', 'nomor', 'industri', 'tanggal'];
+    public const FIELDS = ['nama', 'nis', 'nomor', 'industri', 'tanggal', 'custom'];
 
     /** Pilihan font yang cocok untuk sertifikat (dimuat di app.blade.php). */
     public const FONTS = [

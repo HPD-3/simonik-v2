@@ -175,68 +175,10 @@ export default function RaporShow({
                             rows={nonTeknis}
                         />
 
-                        {/* Sidang */}
-                        <section className="mt-5 break-inside-avoid">
-                            <h3 className="text-sm font-bold">
-                                C. Nilai Sidang PKL
-                            </h3>
-                            {sidang.scores.length === 0 ? (
-                                <p className="mt-1 text-xs text-black/60">
-                                    Belum ada nilai sidang.
-                                </p>
-                            ) : (
-                                <div className="mt-2 overflow-x-auto print:overflow-visible">
-                                    <table className="w-full min-w-md border-collapse print:min-w-0">
-                                        <thead>
-                                            <tr className="bg-black/5 text-left text-xs">
-                                                <th className="border border-black/20 px-2 py-1.5">
-                                                    Aspek
-                                                </th>
-                                                <th className="w-20 border border-black/20 px-2 py-1.5 text-center">
-                                                    Nilai
-                                                </th>
-                                                <th className="w-16 border border-black/20 px-2 py-1.5 text-center">
-                                                    Grade
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {sidang.scores.map((row, i) => (
-                                                <tr key={i}>
-                                                    <td className="border border-black/20 px-2 py-1.5">
-                                                        {row.aspek}
-                                                    </td>
-                                                    <td className="border border-black/20 px-2 py-1.5 text-center font-semibold">
-                                                        {row.nilai}
-                                                    </td>
-                                                    <td className="border border-black/20 px-2 py-1.5 text-center">
-                                                        {row.grade ?? '—'}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            )}
-                            {(sidang.penguji1 || sidang.penguji2) && (
-                                <p className="mt-1.5 text-xs text-black/70">
-                                    Penguji:{' '}
-                                    {[sidang.penguji1, sidang.penguji2]
-                                        .filter(Boolean)
-                                        .join(' & ')}
-                                </p>
-                            )}
-                            {sidang.deskripsi && (
-                                <p className="mt-1 text-xs text-black/70">
-                                    Catatan: {sidang.deskripsi}
-                                </p>
-                            )}
-                        </section>
-
                         {/* Rekap kehadiran & jurnal */}
                         <section className="mt-5 break-inside-avoid">
                             <h3 className="text-sm font-bold">
-                                D. Rekap Kehadiran
+                                C. Rekap Kehadiran
                             </h3>
                             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                                 <Recap label="Hadir" value={attendance.hadir} />
@@ -246,41 +188,8 @@ export default function RaporShow({
                             </div>
                         </section>
 
-                        {/* Nilai akhir */}
-                        <section className="mt-5 break-inside-avoid rounded-lg border border-black/20 p-3">
-                            <div>
-                                <div>
-                                    <p className="text-[11px] text-black/60">
-                                        Nilai akhir
-                                    </p>
-                                    <p className="text-lg font-extrabold">
-                                        {summary.final ?? '—'}
-                                        {summary.grade
-                                            ? ` (${summary.grade})`
-                                            : ''}
-                                    </p>
-                                    {summary.qualification && (
-                                        <p className="text-[11px] text-black/60">
-                                            {summary.qualification}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-                        </section>
-
-                        {/* QR keaslian + tanda tangan */}
-                        <footer className="mt-6 flex break-inside-avoid items-end justify-between">
-                            <div className="flex items-center gap-3">
-                                <img
-                                    src={qr}
-                                    alt="QR verifikasi keaslian"
-                                    className="size-24 rounded bg-white"
-                                />
-                                <div className="max-w-[9rem] text-[11px] text-black/60">
-                                    Pindai QR untuk memverifikasi keaslian rapor
-                                    ini secara daring.
-                                </div>
-                            </div>
+                        {/* Tanda tangan */}
+                        <footer className="mt-6 flex break-inside-avoid items-end justify-end">
                             <div className="text-center text-xs">
                                 <p>Dicetak pada {printedAt}</p>
                                 <div className="mt-12 border-t border-black/40 pt-1">

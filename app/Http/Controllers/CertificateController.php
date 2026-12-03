@@ -237,7 +237,7 @@ class CertificateController extends Controller
             'template' => $template === null ? null : [
                 'background' => $template->background,
                 'anchors' => $this->resolveAnchors($template, $student),
-                'signature' => $this->resolveSignature($template),
+                'signature' => $this->resolveSignature($template, $student),
             ],
             'qr' => $this->qr->verificationQr($student),
         ]);
@@ -297,8 +297,12 @@ class CertificateController extends Controller
                 continue;
             }
 
+            $text = ($anchor['field'] ?? '') === 'custom'
+                ? (string) ($anchor['text'] ?? '')
+                : ($values[$anchor['field']] ?? '');
+
             $resolved[] = [
-                'text' => $values[$anchor['field']] ?? '',
+                'text' => $text,
                 'x' => $anchor['x'],
                 'y' => $anchor['y'],
                 'size' => $anchor['size'],
@@ -312,24 +316,46 @@ class CertificateController extends Controller
     }
 
     /**
-     * TTD digital (url + posisi) bila template memilikinya.
+     * TTD digital (url + posisi) dari template atau fallback ke TTD pembimbing industri siswa.
      *
      * @return array{url: string, x: float, y: float, width: float}|null
      */
-    private function resolveSignature(CertificateTemplate $template): ?array
+    private function resolveSignature(CertificateTemplate $template, Student $student): ?array
     {
-        if ($template->signature_path === null || $template->signature === null) {
+        if ($template->signature === null) {
+            return null;
+        }
+
+        $url = $template->signature_path !== null
+            ? (string) $template->signatureUrl
+            : $this->resolvePembimbingSignatureUrl($student);
+
+        if ($url === null) {
             return null;
         }
 
         $pos = $template->signature;
 
         return [
-            'url' => (string) $template->signatureUrl,
+            'url' => $url,
             'x' => (float) ($pos['x'] ?? 50),
             'y' => (float) ($pos['y'] ?? 80),
             'width' => (float) ($pos['width'] ?? 20),
         ];
+    }
+
+    private function resolvePembimbingSignatureUrl(Student $student): ?string
+    {
+        if (! $student->industri_id) {
+            return null;
+        }
+
+        $path = \App\Models\User::query()
+            ->whereNotNull('signature_path')
+            ->whereHas('pembimbing.industry', fn ($q) => $q->whereKey($student->industri_id))
+            ->value('signature_path');
+
+        return $path ? '/storage/'.ltrim($path, '/') : null;
     }
 
     /**

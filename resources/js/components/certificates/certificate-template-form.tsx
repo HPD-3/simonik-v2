@@ -22,6 +22,7 @@ type Align = 'left' | 'center' | 'right';
 
 export type Anchor = {
     field: string;
+    text?: string;
     x: number;
     y: number;
     size: number;
@@ -147,11 +148,13 @@ export function CertificateTemplateForm({
         template?.signaturePos ?? defaultSignaturePos,
     );
     const [removeSignature, setRemoveSignature] = useState(false);
-    const [selected, setSelected] = useState<string | null>(null);
+    const [selected, setSelected] = useState<number | typeof SIGNATURE | null>(
+        null,
+    );
     const [dragging, setDragging] = useState(false);
 
     const canvasRef = useRef<HTMLDivElement>(null);
-    const dragRef = useRef<string | null>(null);
+    const dragRef = useRef<number | typeof SIGNATURE | null>(null);
 
     const form = useForm<{
         name: string;
@@ -173,12 +176,36 @@ export function CertificateTemplateForm({
         ),
     }));
 
-    function setAnchor(field: string, patch: Partial<Anchor>) {
+    function setAnchor(index: number, patch: Partial<Anchor>) {
         setAnchors((current) =>
-            current.map((anchor) =>
-                anchor.field === field ? { ...anchor, ...patch } : anchor,
+            current.map((anchor, i) =>
+                i === index ? { ...anchor, ...patch } : anchor,
             ),
         );
+    }
+
+    function addCustomText() {
+        const nextIndex = anchors.length;
+        setAnchors((current) => [
+            ...current,
+            {
+                field: 'custom',
+                text: 'Teks Baru',
+                x: 50,
+                y: 50,
+                size: 3,
+                align: 'center',
+                color: '#0f172a',
+                font: 'Poppins',
+                enabled: true,
+            },
+        ]);
+        setSelected(nextIndex);
+    }
+
+    function removeCustomAnchor(index: number) {
+        setAnchors((current) => current.filter((_, i) => i !== index));
+        setSelected(null);
     }
 
     // Seret teks/TTD langsung pada pratinjau untuk mengatur posisi.
@@ -191,7 +218,7 @@ export function CertificateTemplateForm({
             const canvas = canvasRef.current;
             const target = dragRef.current;
 
-            if (!canvas || !target) {
+            if (!canvas || target === null) {
                 return;
             }
 
@@ -232,7 +259,10 @@ export function CertificateTemplateForm({
         };
     }, [dragging]);
 
-    function startDrag(target: string, event: ReactPointerEvent) {
+    function startDrag(
+        target: number | typeof SIGNATURE,
+        event: ReactPointerEvent,
+    ) {
         event.preventDefault();
         setSelected(target);
         dragRef.current = target;
@@ -281,10 +311,10 @@ export function CertificateTemplateForm({
         form.post(action, { forceFormData: true });
     }
 
+    const selectedIndex =
+        typeof selected === 'number' ? selected : null;
     const selectedAnchor =
-        selected && selected !== SIGNATURE
-            ? anchors.find((a) => a.field === selected)
-            : undefined;
+        selectedIndex !== null ? anchors[selectedIndex] : undefined;
 
     return (
         <form onSubmit={submit} className="grid gap-5 lg:grid-cols-5">
@@ -314,17 +344,16 @@ export function CertificateTemplateForm({
                                     className="pointer-events-none block w-full"
                                 />
 
-                                {anchors
-                                    .filter((anchor) => anchor.enabled)
-                                    .map((anchor) => (
+                                {anchors.map((anchor, index) =>
+                                    anchor.enabled ? (
                                         <span
-                                            key={anchor.field}
+                                            key={`${anchor.field}-${index}`}
                                             onPointerDown={(event) =>
-                                                startDrag(anchor.field, event)
+                                                startDrag(index, event)
                                             }
                                             className={cn(
                                                 'absolute cursor-move leading-tight font-semibold whitespace-nowrap outline-2 outline-offset-2 transition-[outline-color]',
-                                                selected === anchor.field
+                                                selected === index
                                                     ? 'outline-primary'
                                                     : 'outline-transparent hover:outline-primary/40',
                                             )}
@@ -345,10 +374,13 @@ export function CertificateTemplateForm({
                                                 fontFamily: `'${anchor.font}', serif`,
                                             }}
                                         >
-                                            {sampleValues[anchor.field] ??
-                                                anchor.field}
+                                            {anchor.field === 'custom'
+                                                ? anchor.text || 'Teks Bebas'
+                                                : (sampleValues[anchor.field] ??
+                                                  anchor.field)}
                                         </span>
-                                    ))}
+                                    ) : null,
+                                )}
 
                                 {sigPreview && (
                                     <img
@@ -452,62 +484,82 @@ export function CertificateTemplateForm({
                         untuk menyembunyikan.
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                        {anchors.map((anchor) => (
+                        {anchors.map((anchor, index) => (
                             <button
-                                key={anchor.field}
+                                key={`${anchor.field}-${index}`}
                                 type="button"
                                 onClick={() => {
                                     // Aktif & sedang terpilih -> ketuk lagi untuk sembunyikan.
                                     if (
                                         anchor.enabled &&
-                                        selected === anchor.field
+                                        selected === index
                                     ) {
-                                        setAnchor(anchor.field, {
-                                            enabled: false,
-                                        });
-                                        setSelected(null);
+                                        if (anchor.field === 'custom') {
+                                            removeCustomAnchor(index);
+                                        } else {
+                                            setAnchor(index, {
+                                                enabled: false,
+                                            });
+                                            setSelected(null);
+                                        }
 
                                         return;
                                     }
 
                                     if (!anchor.enabled) {
-                                        setAnchor(anchor.field, {
+                                        setAnchor(index, {
                                             enabled: true,
                                         });
                                     }
 
-                                    setSelected(anchor.field);
+                                    setSelected(index);
                                 }}
                                 className={cn(
                                     'rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
                                     !anchor.enabled
                                         ? 'border-dashed border-line text-muted hover:border-primary/40 hover:text-ink'
-                                        : selected === anchor.field
+                                        : selected === index
                                           ? 'border-primary bg-primary-soft text-primary'
                                           : 'border-line bg-canvas/40 text-ink hover:border-primary/40',
                                 )}
                             >
-                                {fieldLabels[anchor.field] ?? anchor.field}
+                                {anchor.field === 'custom'
+                                    ? anchor.text?.trim() || 'Teks Bebas'
+                                    : (fieldLabels[anchor.field] ??
+                                      anchor.field)}
                             </button>
                         ))}
+                        <button
+                            type="button"
+                            onClick={addCustomText}
+                            className="inline-flex items-center gap-1 rounded-full border border-dashed border-primary/50 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary-soft"
+                        >
+                            + Tambah Teks Bebas
+                        </button>
                     </div>
                 </section>
 
                 {/* Editor properti elemen terpilih */}
-                {selectedAnchor && (
+                {selectedAnchor && selectedIndex !== null && (
                     <section className="space-y-4 rounded-3xl bg-surface p-5 sm:p-6">
                         <div className="flex items-center justify-between">
                             <h3 className="text-sm font-bold text-ink">
-                                {fieldLabels[selectedAnchor.field] ??
-                                    selectedAnchor.field}
+                                {selectedAnchor.field === 'custom'
+                                    ? selectedAnchor.text?.trim() || 'Teks Bebas'
+                                    : (fieldLabels[selectedAnchor.field] ??
+                                      selectedAnchor.field)}
                             </h3>
                             <button
                                 type="button"
                                 onClick={() => {
-                                    setAnchor(selectedAnchor.field, {
-                                        enabled: false,
-                                    });
-                                    setSelected(null);
+                                    if (selectedAnchor.field === 'custom') {
+                                        removeCustomAnchor(selectedIndex);
+                                    } else {
+                                        setAnchor(selectedIndex, {
+                                            enabled: false,
+                                        });
+                                        setSelected(null);
+                                    }
                                 }}
                                 className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-muted transition-colors hover:bg-red-50 hover:text-red-500"
                             >
@@ -515,6 +567,25 @@ export function CertificateTemplateForm({
                                 Sembunyikan
                             </button>
                         </div>
+
+                        {selectedAnchor.field === 'custom' && (
+                            <label className="block space-y-1.5">
+                                <span className="text-xs font-medium text-muted">
+                                    Isi Teks
+                                </span>
+                                <input
+                                    type="text"
+                                    value={selectedAnchor.text ?? ''}
+                                    onChange={(event) =>
+                                        setAnchor(selectedIndex, {
+                                            text: event.target.value,
+                                        })
+                                    }
+                                    placeholder="Masukkan teks bebas..."
+                                    className="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none focus:border-primary"
+                                />
+                            </label>
+                        )}
 
                         <div className="space-y-1.5">
                             <span className="text-xs font-medium text-muted">
@@ -524,7 +595,7 @@ export function CertificateTemplateForm({
                                 value={selectedAnchor.font}
                                 options={fontOptions}
                                 onChange={(value) =>
-                                    setAnchor(selectedAnchor.field, {
+                                    setAnchor(selectedIndex, {
                                         font: value,
                                     })
                                 }
@@ -544,7 +615,7 @@ export function CertificateTemplateForm({
                                     step={0.5}
                                     value={selectedAnchor.size}
                                     onChange={(event) =>
-                                        setAnchor(selectedAnchor.field, {
+                                        setAnchor(selectedIndex, {
                                             size: Number(event.target.value),
                                         })
                                     }
@@ -559,7 +630,7 @@ export function CertificateTemplateForm({
                                     type="color"
                                     value={selectedAnchor.color}
                                     onChange={(event) =>
-                                        setAnchor(selectedAnchor.field, {
+                                        setAnchor(selectedIndex, {
                                             color: event.target.value,
                                         })
                                     }
@@ -582,7 +653,7 @@ export function CertificateTemplateForm({
                                             type="button"
                                             onClick={() =>
                                                 setAnchor(
-                                                    selectedAnchor.field,
+                                                    selectedIndex,
                                                     {
                                                         align: option.value,
                                                     },
@@ -606,10 +677,10 @@ export function CertificateTemplateForm({
 
                         <CenterButtons
                             onCenterX={() =>
-                                setAnchor(selectedAnchor.field, { x: 50 })
+                                setAnchor(selectedIndex, { x: 50 })
                             }
                             onCenterY={() =>
-                                setAnchor(selectedAnchor.field, { y: 50 })
+                                setAnchor(selectedIndex, { y: 50 })
                             }
                         />
                     </section>
