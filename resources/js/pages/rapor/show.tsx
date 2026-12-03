@@ -51,6 +51,7 @@ type Props = {
     };
     qr: string;
     printedAt: string;
+    pembimbingSignatureUrl: string | null;
 };
 
 const printCss = `@media print {
@@ -69,6 +70,7 @@ export default function RaporShow({
     summary,
     qr,
     printedAt,
+    pembimbingSignatureUrl,
 }: Props) {
     const { auth } = usePage<SharedData>().props;
     const isStudent = auth.roles?.includes('siswa');
@@ -192,7 +194,18 @@ export default function RaporShow({
                         <footer className="mt-6 flex break-inside-avoid items-end justify-end">
                             <div className="text-center text-xs">
                                 <p>Dicetak pada {printedAt}</p>
-                                <div className="mt-12 border-t border-black/40 pt-1">
+                                {pembimbingSignatureUrl ? (
+                                    <div className="mt-2 flex justify-center">
+                                        <img
+                                            src={pembimbingSignatureUrl}
+                                            alt="TTD Pembimbing Industri"
+                                            className="max-h-16 object-contain"
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className="mt-12" />
+                                )}
+                                <div className="border-t border-black/40 pt-1">
                                     Pembina PKL
                                 </div>
                             </div>

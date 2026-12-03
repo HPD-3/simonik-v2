@@ -198,6 +198,7 @@ class RaporController extends Controller
         $final = $components === [] ? null : (int) round(array_sum($components) / \count($components));
 
         return Inertia::render('rapor/show', [
+            'pembimbingSignatureUrl' => $this->resolvePembimbingSignatureUrl($student),
             'student' => [
                 'id' => $student->id,
                 'name' => $student->name,
@@ -282,6 +283,20 @@ class RaporController extends Controller
             'status' => $result?->status,
             'average' => $this->average(array_column($rows, 'nilai')),
         ];
+    }
+
+    private function resolvePembimbingSignatureUrl(Student $student): ?string
+    {
+        if (! $student->industri_id) {
+            return null;
+        }
+
+        $path = User::query()
+            ->whereNotNull('signature_path')
+            ->whereHas('pembimbing.industry', fn ($q) => $q->whereKey($student->industri_id))
+            ->value('signature_path');
+
+        return $path ? '/storage/'.ltrim($path, '/') : null;
     }
 
     /**

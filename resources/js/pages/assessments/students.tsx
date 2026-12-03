@@ -270,19 +270,28 @@ export default function AssessmentsStudents({
                                             )}
                                         </td>
                                         <td className="py-3 text-right">
-                                            <Link
-                                                href={show.url(student.id)}
-                                                prefetch
-                                                className={
-                                                    student.is_complete
-                                                        ? 'inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-canvas'
-                                                        : 'inline-flex items-center rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover'
-                                                }
-                                            >
-                                                {student.is_complete
-                                                    ? 'Lihat / Edit Nilai'
-                                                    : 'Nilai'}
-                                            </Link>
+                                            <div className="inline-flex items-center justify-end gap-2">
+                                                <Link
+                                                    href={`/rapor/${student.id}`}
+                                                    prefetch
+                                                    className="inline-flex items-center rounded-xl border border-line bg-canvas/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary hover:text-primary"
+                                                >
+                                                    Lihat
+                                                </Link>
+                                                <Link
+                                                    href={show.url(student.id)}
+                                                    prefetch
+                                                    className={
+                                                        student.is_complete
+                                                            ? 'inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-canvas'
+                                                            : 'inline-flex items-center rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover'
+                                                    }
+                                                >
+                                                    {student.is_complete
+                                                        ? 'Lihat / Edit Nilai'
+                                                        : 'Nilai'}
+                                                </Link>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}
